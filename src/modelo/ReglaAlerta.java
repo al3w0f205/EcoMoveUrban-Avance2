@@ -36,7 +36,7 @@ public class ReglaAlerta implements Serializable {
         if (!activa) {
             return false;
         }
-        return tipo.isDebajoDelUmbral() ? valor < umbral : valor > umbral;
+        return tipo.seCumple(valor, umbral);
     }
 
     /** Cuenta un disparo (para saber qué reglas generan más alertas). */
@@ -103,8 +103,8 @@ public class ReglaAlerta implements Serializable {
 
     @Override
     public String toString() {
-        return String.format("%-4s %-30s %-38s %s %5.1f %-3s  %-5s  %-8s disparos: %d",
-                codigo, nombre, tipo, tipo.isDebajoDelUmbral() ? "<" : ">", umbral, tipo.getUnidad(),
+        return String.format("%-4s %-30s %-38s %-2s %5.1f %-3s  %-5s  %-8s disparos: %d",
+                codigo, nombre, tipo, tipo.getOperador(), umbral, tipo.getUnidad(),
                 nivel, activa ? "Activa" : "Inactiva", vecesDisparada);
     }
 }

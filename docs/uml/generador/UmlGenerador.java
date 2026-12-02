@@ -107,13 +107,33 @@ public class UmlGenerador {
             // 5) Diagramas
             cde = pa.getDiagramEditorFactory().getClassDiagramEditor();
             TransactionManager.beginTransaction();
-            cde.createClassDiagram(pModelo, "1. Modelo de dominio (paquete modelo)");
+            cde.createClassDiagram(pModelo, "1. Modelo de dominio completo (paquete modelo)");
             diagramaDominio();
             TransactionManager.endTransaction();
 
             TransactionManager.beginTransaction();
-            cde.createClassDiagram(pNegocio, "2. Capa de negocio (paquete negocio)");
+            cde.createClassDiagram(pNegocio, "2. Capa de negocio completa (paquete negocio)");
             diagramaNegocio();
+            TransactionManager.endTransaction();
+
+            TransactionManager.beginTransaction();
+            cde.createClassDiagram(pModelo, "1a. Dominio - estaciones, flota y mantenimiento");
+            vistaDominioFlota();
+            TransactionManager.endTransaction();
+
+            TransactionManager.beginTransaction();
+            cde.createClassDiagram(pModelo, "1b. Dominio - prestamos, redistribucion y alertas");
+            vistaDominioOperacion();
+            TransactionManager.endTransaction();
+
+            TransactionManager.beginTransaction();
+            cde.createClassDiagram(pNegocio, "2a. Negocio - fachada y gestores M1 a M3");
+            vistaNegocioM1M3();
+            TransactionManager.endTransaction();
+
+            TransactionManager.beginTransaction();
+            cde.createClassDiagram(pNegocio, "2b. Negocio - gestores M4 a M6");
+            vistaNegocioM4M6();
             TransactionManager.endTransaction();
 
             TransactionManager.beginTransaction();
@@ -258,14 +278,34 @@ public class UmlGenerador {
     static boolean compacto = false;
     static boolean vistaGeneral = false;
 
+    /** Clases que en la vista actual se muestran solo con su nombre (su detalle está en otra vista). */
+    static final Set<String> resumidos = new HashSet<>();
+
     static INodePresentation nodo(String n) throws Exception {
         INodePresentation np = cde.createNodePresentation(clases.get(n), new Point2D.Double(0, 0));
-        if (compacto) {
+        if (compacto || resumidos.contains(n)) {
             np.setProperty("attribute_compartment_visibility", "false");
             np.setProperty("operation_compartment_visibility", "false");
         }
+        if (resumidos.contains(n)) {
+            np.setProperty("auto_resize", "false");
+            np.setWidth(230);
+            np.setHeight(46);
+        }
         nodos.put(n, np);
         return np;
+    }
+
+    /** Inicia una vista parcial: clases completas y clases resumidas. */
+    static void iniciarVista(String[] completas, String[] resumidas) throws Exception {
+        nodos.clear();
+        rutas.clear();
+        etiquetas.clear();
+        resumidos.clear();
+        compacto = false;
+        for (String n : resumidas) resumidos.add(n);
+        for (String n : completas) nodo(n);
+        for (String n : resumidas) nodo(n);
     }
 
     static void poner(String n, double x, double y) throws Exception {
@@ -286,6 +326,7 @@ public class UmlGenerador {
         nodos.clear();
         rutas.clear();
         etiquetas.clear();
+        resumidos.clear();
         compacto = esCompacto;
         for (String n : nombres) nodo(n);
     }
@@ -322,6 +363,82 @@ public class UmlGenerador {
         poner("ReglaAlerta", xe, y3);
         poner("TipoAlerta", R("ReglaAlerta") + 70, y3);
         poner("NivelAlerta", R("TipoAlerta") + 70, y3);
+        enlazar();
+    }
+
+    // ---------------------------------------------------------------- vistas parciales (legibles en el PDF)
+
+    /** 1a: estaciones, flota y mantenimiento (M1, M2, M4). */
+    static void vistaDominioFlota() throws Exception {
+        iniciarVista(new String[] {"ReporteFalla", "Bicicleta", "Estacion", "BicicletaConvencional",
+                "BicicletaElectrica", "Severidad", "EstadoBicicleta", "EstadoOcupacion"}, new String[] {});
+        poner("ReporteFalla", 40, 40);
+        poner("Bicicleta", R("ReporteFalla") + 230, 40);
+        poner("Estacion", R("Bicicleta") + 260, 40);
+        double y2 = Math.max(B("Estacion"), Math.max(B("Bicicleta"), B("ReporteFalla"))) + 170;
+        poner("BicicletaConvencional", CX("Bicicleta") - 60 - W("BicicletaConvencional"), y2);
+        poner("BicicletaElectrica", CX("Bicicleta") + 60, y2);
+        poner("Severidad", 40, y2);
+        poner("EstadoBicicleta", R("Severidad") + 60, y2);
+        poner("EstadoOcupacion", R("EstadoBicicleta") + 60, y2);
+        enlazar();
+    }
+
+    /** 1b: préstamos, redistribución y reglas de alerta (M3, M5, M6). */
+    static void vistaDominioOperacion() throws Exception {
+        iniciarVista(new String[] {"Viaje", "OrdenTraslado", "Usuario", "Furgoneta", "ReglaAlerta",
+                "EstadoViaje", "EstadoOrden", "TipoAlerta", "NivelAlerta"}, new String[] {"Estacion", "Bicicleta"});
+        nodos.get("Estacion").setHeight(170);   // alto suficiente para separar origen y destino a cada lado
+        poner("Viaje", 40, 40);
+        poner("Estacion", R("Viaje") + 280, 40 + (H("Viaje") - H("Estacion")) / 2);
+        poner("OrdenTraslado", R("Estacion") + 280, 40);
+        double y2 = Math.max(B("Viaje"), B("OrdenTraslado")) + 170;
+        poner("Usuario", X("Viaje") + 40, y2);
+        poner("Bicicleta", (R("Viaje") + X("Estacion")) / 2 - W("Bicicleta") / 2 + 60, y2 + 60);
+        poner("Furgoneta", CX("OrdenTraslado") - W("Furgoneta") / 2, y2);
+        double y3 = Math.max(B("Usuario"), B("Furgoneta")) + 140;
+        poner("ReglaAlerta", 40, y3);
+        poner("TipoAlerta", R("ReglaAlerta") + 80, y3);
+        poner("NivelAlerta", R("TipoAlerta") + 60, y3);
+        poner("EstadoViaje", R("NivelAlerta") + 60, y3);
+        poner("EstadoOrden", R("EstadoViaje") + 60, y3);
+        enlazar();
+    }
+
+    /** 2a: fachada, persistencia, excepción y gestores M1 a M3. */
+    static void vistaNegocioM1M3() throws Exception {
+        iniciarVista(new String[] {"Exception", "ReglaNegocioException", "Persistencia", "SistemaEcoMove",
+                "GestorBicicletas", "GestorEstaciones", "GestorPrestamos"}, new String[] {});
+        double y2 = 340;
+        poner("GestorBicicletas", 40, y2);
+        poner("GestorEstaciones", R("GestorBicicletas") + 160, y2);
+        double hueco = (R("GestorBicicletas") + X("GestorEstaciones")) / 2;
+        poner("SistemaEcoMove", hueco - 60, 40);
+        poner("Persistencia", X("SistemaEcoMove") - 200 - W("Persistencia"), 40);
+        poner("ReglaNegocioException", R("SistemaEcoMove") + 200, 40);
+        poner("Exception", R("ReglaNegocioException") + 120, 40);
+        double fondo = Math.max(B("GestorBicicletas"), B("GestorEstaciones"));
+        poner("GestorPrestamos", hueco - W("GestorPrestamos") / 2, fondo + 170);
+        // La composición hacia GestorPrestamos baja por el hueco entre Bicicletas y Estaciones
+        rutas.put("SistemaEcoMove>GestorPrestamos:prestamos", new Point2D[] {
+                p(hueco, B("SistemaEcoMove")), p(hueco, Y("GestorPrestamos"))});
+        enlazar();
+    }
+
+    /** 2b: gestores M4 a M6 y sus colaboraciones con los demás gestores (resumidos). */
+    static void vistaNegocioM4M6() throws Exception {
+        iniciarVista(new String[] {"GestorMantenimiento", "GestorEstadisticas", "GestorRedistribucion"},
+                new String[] {"SistemaEcoMove", "GestorBicicletas", "GestorPrestamos", "GestorEstaciones"});
+        double y2 = 200;
+        poner("GestorMantenimiento", 40, y2);
+        poner("GestorEstadisticas", R("GestorMantenimiento") + 220, y2);
+        poner("GestorRedistribucion", R("GestorEstadisticas") + 220, y2);
+        poner("SistemaEcoMove", CX("GestorEstadisticas") - W("SistemaEcoMove") / 2, 40);
+        double fondo = Math.max(B("GestorEstadisticas"), Math.max(B("GestorMantenimiento"), B("GestorRedistribucion")));
+        double y3 = fondo + 170;
+        poner("GestorBicicletas", (R("GestorMantenimiento") + X("GestorEstadisticas")) / 2 - W("GestorBicicletas") / 2, y3);
+        poner("GestorPrestamos", CX("GestorEstadisticas") - W("GestorPrestamos") / 2, y3 + 70);
+        poner("GestorEstaciones", (R("GestorEstadisticas") + X("GestorRedistribucion")) / 2 - W("GestorEstaciones") / 2, y3);
         enlazar();
     }
 
@@ -479,6 +596,7 @@ public class UmlGenerador {
         for (Object[] r : dibujar) {
             String a = (String) r[1], b = (String) r[2];
             if (!nodos.containsKey(a) || !nodos.containsKey(b)) continue;
+            if (resumidos.contains(a) && resumidos.contains(b)) continue;   // esa relación se ve en otra vista
             ILinkPresentation lp = cde.createLinkPresentation((IElement) r[0], nodos.get(a), nodos.get(b));
             Point2D[] ruta = rutaDe(r);
             if (ruta != null) {
@@ -491,7 +609,7 @@ public class UmlGenerador {
             int n = total.getOrDefault(par(a, b), 1);
             if (n > 1) {
                 int i = indice.merge(par(a, b), 1, Integer::sum) - 1;
-                double sep = compacto ? 9 : 55;
+                double sep = Math.min(H(a), H(b)) < 120 ? 16 : 55;
                 desplazar(lp, (i - (n - 1) / 2.0) * sep);
             }
         }

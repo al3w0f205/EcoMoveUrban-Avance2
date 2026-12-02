@@ -287,7 +287,7 @@ public class GestorEstadisticas implements Serializable {
             for (Bicicleta b : gestorBicicletas.listarPorTipo(true)) {
                 BicicletaElectrica e = (BicicletaElectrica) b;
                 if (r.seCumple(e.getBateria())) {
-                    salida.add(String.format("%sBicicleta %s con batería al %.0f %% (mínimo %.0f %%): requiere recarga.",
+                    salida.add(String.format("%sBicicleta %s con batería al %.0f %% (igual o menor a %.0f %%): requiere recarga.",
                             prefijo, e.getCodigo(), e.getBateria(), r.getUmbral()));
                 }
             }

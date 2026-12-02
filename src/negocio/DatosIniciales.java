@@ -76,7 +76,7 @@ public class DatosIniciales {
             GestorEstadisticas gs = s.getEstadisticas();
             gs.crearRegla("Estación casi vacía", TipoAlerta.OCUPACION_BAJA, 20, NivelAlerta.ALTA);
             gs.crearRegla("Estación saturada", TipoAlerta.OCUPACION_ALTA, 80, NivelAlerta.ALTA);
-            gs.crearRegla("Batería por recargar", TipoAlerta.BATERIA_BAJA, 25, NivelAlerta.MEDIA);
+            gs.crearRegla("Batería por recargar", TipoAlerta.BATERIA_BAJA, 20, NivelAlerta.MEDIA);
             gs.crearRegla("Revisión preventiva", TipoAlerta.CONDICION_BAJA, 70, NivelAlerta.MEDIA);
         } catch (ReglaNegocioException e) {
             throw new IllegalStateException("Error al cargar el escenario de demostración: " + e.getMessage(), e);

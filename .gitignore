@@ -1,0 +1,17 @@
+# Compilados
+out/
+bin/
+*.class
+*.jar
+# Datos locales del simulador
+*.dat
+# IntelliJ (configuración local del IDE)
+.idea/
+# Archivos temporales de Office
+~$*
+# Documentos del alcance anterior y archivos locales (se conservan en disco, no se suben)
+Documento_Completo_Proyecto_EcoMove_Urban.md
+Documento_Entrega_1_EcoMove_Urban.md
+Formato_Proyecto_P2_P1_EcoMove_Urban.docx
+Formato_Proyecto_P2_P1_EcoMove_Urban.pdf
+Progra.zip

@@ -23,7 +23,7 @@ public class DatosIniciales {
             ge.registrar("E05", "Quitumbe", "Sur", 8);
 
             GestorBicicletas gb = s.getBicicletas();
-            // E01 queda saturada (9/10)
+            // E01 recibe 9 bicicletas y queda con 10/10 al devolver el primer viaje (saturada)
             gb.registrarConvencional("BC-001", "Urbana 26", 120, "E01");
             gb.registrarConvencional("BC-002", "Urbana 26", 340, "E01");
             gb.registrarConvencional("BC-003", "Urbana 28", 80, "E01");
@@ -45,7 +45,7 @@ public class DatosIniciales {
             gb.registrarConvencional("BC-012", "Urbana 28", 20, "E03");
             gb.registrarConvencional("BC-013", "Urbana 28", 10, "E03");
             gb.registrarElectrica("BE-006", "E-City 500", 150, "E03", 40, 60);
-            // E04 deficitaria (1/10) y E05 vacía (0/8)
+            // E04 empieza con 1/10 (cierra en 3/10 tras los viajes) y E05 vacía (0/8, deficitaria)
             gb.registrarConvencional("BC-014", "Montaña", 30, "E04");
 
             GestorPrestamos gp = s.getPrestamos();

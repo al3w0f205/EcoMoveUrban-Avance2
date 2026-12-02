@@ -14,6 +14,7 @@ public abstract class Bicicleta implements Serializable {
     private double kmDesdeServicio;
     private EstadoBicicleta estado;
     private Estacion estacionActual;
+    private boolean conHistorial;
 
     protected Bicicleta(String codigo, String modelo, double kilometrajeInicial) {
         if (codigo == null || codigo.isBlank()) {
@@ -92,6 +93,29 @@ public abstract class Bicicleta implements Serializable {
     /** Visibilidad de paquete: solo Estacion mantiene esta referencia sincronizada. */
     void setEstacionActual(Estacion estacionActual) {
         this.estacionActual = estacionActual;
+    }
+
+    /** true si la bicicleta ya participó en viajes o tiene reportes de falla. */
+    public boolean tieneHistorial() {
+        return conHistorial;
+    }
+
+    /** Visibilidad de paquete: la marcan Viaje y ReporteFalla al crearse. */
+    void marcarHistorial() {
+        this.conHistorial = true;
+    }
+
+    /** Corrige el kilometraje total; no puede ser menor a los km desde el último servicio. */
+    public void corregirKilometraje(double km) {
+        if (km < 0 || km > 100000) {
+            throw new IllegalArgumentException("El kilometraje debe estar entre 0 y 100000 km.");
+        }
+        if (km < kmDesdeServicio) {
+            throw new IllegalArgumentException(String.format(
+                    "El kilometraje (%.1f) no puede ser menor a los km desde el último servicio (%.1f).",
+                    km, kmDesdeServicio));
+        }
+        this.kilometraje = km;
     }
 
     public String getUbicacion() {

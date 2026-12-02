@@ -24,6 +24,9 @@ public class GestorPrestamos implements Serializable {
     private final GestorBicicletas gestorBicicletas;
     private int contadorViajes = 0;
 
+    /** Velocidad media máxima creíble de un viaje urbano (km/h); evita datos absurdos. */
+    public static final double VELOCIDAD_MAXIMA_KMH = 40.0;
+
     // Política de tarifa simulada (configurable)
     private double tarifaBase = 0.50;
     private int minutosIncluidos = 45;
@@ -217,6 +220,12 @@ public class GestorPrestamos implements Serializable {
         }
         if (distanciaKm < 0 || distanciaKm > 150) {
             throw new ReglaNegocioException("La distancia debe estar entre 0 y 150 km.");
+        }
+        double velocidadMedia = distanciaKm / (minutos / 60.0);
+        if (velocidadMedia > VELOCIDAD_MAXIMA_KMH) {
+            throw new ReglaNegocioException(String.format(
+                    "Velocidad media irreal (%.1f km/h): el máximo admitido es %.0f km/h. Revise duración y distancia.",
+                    velocidadMedia, VELOCIDAD_MAXIMA_KMH));
         }
         Bicicleta bici = viaje.getBicicleta();
         if (bici instanceof BicicletaElectrica e && distanciaKm > e.calcularAutonomiaRestante() + 0.01) {

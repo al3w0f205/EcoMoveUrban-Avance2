@@ -255,6 +255,15 @@ public class GestorEstadisticas implements Serializable {
      * vigentes y sus alertas se ordenan por nivel (ALTA, MEDIA, BAJA).
      */
     public ArrayList<String> generarAlertasPriorizadas() {
+        return construirAlertas(false);
+    }
+
+    /** Igual que {@link #generarAlertasPriorizadas()}, pero además cuenta un disparo por cada regla que se cumple. */
+    public ArrayList<String> evaluarAlertas() {
+        return construirAlertas(true);
+    }
+
+    private ArrayList<String> construirAlertas(boolean registrarDisparos) {
         ArrayList<String> alertas = new ArrayList<>();
         for (Bicicleta b : gestorBicicletas.listarPorEstado(EstadoBicicleta.MANTENIMIENTO)) {
             alertas.add("[CRÍTICA] Bicicleta " + b.getCodigo() + " bloqueada por mantenimiento en "
@@ -263,7 +272,7 @@ public class GestorEstadisticas implements Serializable {
         for (NivelAlerta nivel : NivelAlerta.values()) {
             for (ReglaAlerta r : reglas) {
                 if (r.isActiva() && r.getNivel() == nivel) {
-                    alertas.addAll(evaluar(r));
+                    alertas.addAll(evaluar(r, registrarDisparos));
                 }
             }
         }
@@ -271,7 +280,7 @@ public class GestorEstadisticas implements Serializable {
     }
 
     /** Aplica una regla a todas las estaciones o bicicletas que le corresponden. */
-    private ArrayList<String> evaluar(ReglaAlerta r) {
+    private ArrayList<String> evaluar(ReglaAlerta r, boolean registrarDisparo) {
         ArrayList<String> salida = new ArrayList<>();
         String prefijo = "[" + r.getNivel().toString().toUpperCase() + "] " + r.getCodigo() + " ";
         TipoAlerta tipo = r.getTipo();
@@ -300,7 +309,7 @@ public class GestorEstadisticas implements Serializable {
                 }
             }
         }
-        if (!salida.isEmpty()) {
+        if (registrarDisparo && !salida.isEmpty()) {
             r.registrarDisparo();
         }
         return salida;

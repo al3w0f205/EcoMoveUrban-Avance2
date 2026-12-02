@@ -27,7 +27,7 @@ public class MenuBicicletas extends MenuBase {
             "Listar todas las bicicletas",
             "Filtrar por estado",
             "Filtrar por tipo",
-            "Actualizar modelo",
+            "Actualizar modelo, kilometraje y autonomía",
             "Eliminar bicicleta",
             "Estimar autonomía de eléctrica (RF-2.2)",
             "Recargar batería",
@@ -71,6 +71,12 @@ public class MenuBicicletas extends MenuBase {
             case 6 -> {
                 Bicicleta b = g.buscar(consola.leerTexto("Código de bicicleta"));
                 g.actualizarModelo(b.getCodigo(), consola.leerTextoOpcional("Nuevo modelo", b.getModelo()));
+                g.actualizarKilometraje(b.getCodigo(), consola.leerDecimal(
+                        "Kilometraje total (actual " + b.getKilometraje() + ")", 0, 100000));
+                if (b instanceof BicicletaElectrica e) {
+                    g.actualizarAutonomiaNominal(b.getCodigo(), consola.leerDecimal(
+                            "Autonomía nominal km (actual " + e.getAutonomiaNominalKm() + ")", 1, 200));
+                }
                 consola.exito("Actualizada: " + b);
             }
             case 7 -> {

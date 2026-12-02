@@ -34,6 +34,7 @@ public class ReporteFalla implements Serializable {
         this.severidad = severidad;
         this.descripcion = descripcion.trim();
         this.resuelto = false;
+        bicicleta.marcarHistorial();
     }
 
     /** Cambio de estado abierto -> resuelto. */

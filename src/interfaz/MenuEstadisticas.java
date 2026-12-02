@@ -107,7 +107,7 @@ public class MenuEstadisticas extends MenuBase {
                             "#".repeat(barras), e.calcularOcupacion(), sistema.getEstaciones().clasificar(e));
                 }
             }
-            case 5 -> consola.listar("Alertas (crítica > alta > media > baja)", g.generarAlertasPriorizadas());
+            case 5 -> consola.listar("Alertas (crítica > alta > media > baja)", g.evaluarAlertas());
             case 6 -> {
                 String nombre = consola.leerTexto("Nombre de la regla");
                 TipoAlerta tipo = elegirTipo();

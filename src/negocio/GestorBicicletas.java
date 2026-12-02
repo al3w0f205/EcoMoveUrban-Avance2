@@ -111,11 +111,41 @@ public class GestorBicicletas implements Serializable {
         buscar(codigo).setModelo(modelo);
     }
 
+    /** Corrige el kilometraje de una bicicleta que no está en uso. */
+    public void actualizarKilometraje(String codigo, double km) throws ReglaNegocioException {
+        Bicicleta b = buscar(codigo);
+        if (b.getEstado() == EstadoBicicleta.EN_USO) {
+            throw new ReglaNegocioException("No se puede modificar una bicicleta que está en uso.");
+        }
+        try {
+            b.corregirKilometraje(km);
+        } catch (IllegalArgumentException e) {
+            throw new ReglaNegocioException(e.getMessage());
+        }
+    }
+
+    /** Corrige la autonomía nominal de una eléctrica que no está en uso. */
+    public void actualizarAutonomiaNominal(String codigo, double autonomiaKm) throws ReglaNegocioException {
+        BicicletaElectrica e = buscarElectrica(codigo);
+        if (e.getEstado() == EstadoBicicleta.EN_USO) {
+            throw new ReglaNegocioException("No se puede modificar una bicicleta que está en uso.");
+        }
+        try {
+            e.setAutonomiaNominalKm(autonomiaKm);
+        } catch (IllegalArgumentException ex) {
+            throw new ReglaNegocioException(ex.getMessage());
+        }
+    }
+
     public void eliminar(String codigo) throws ReglaNegocioException {
         Bicicleta b = buscar(codigo);
         if (b.getEstado() == EstadoBicicleta.EN_USO) {
             throw new ReglaNegocioException("No se puede eliminar la bicicleta " + b.getCodigo()
                     + " porque está en uso.");
+        }
+        if (b.tieneHistorial()) {
+            throw new ReglaNegocioException("La bicicleta " + b.getCodigo()
+                    + " tiene viajes o reportes de falla registrados; no se puede eliminar para conservar el historial.");
         }
         if (b.getEstacionActual() != null) {
             b.getEstacionActual().retirarBicicleta(b);

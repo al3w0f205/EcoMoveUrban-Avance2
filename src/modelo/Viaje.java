@@ -36,6 +36,7 @@ public class Viaje implements Serializable {
         this.estacionOrigen = estacionOrigen;
         this.fechaInicio = fechaInicio;
         this.estado = EstadoViaje.EN_CURSO;
+        bicicleta.marcarHistorial();
     }
 
     /** Cambio de estado EN_CURSO -> FINALIZADO. */

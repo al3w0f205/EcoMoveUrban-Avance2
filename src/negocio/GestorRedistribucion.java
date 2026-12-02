@@ -188,8 +188,10 @@ public class GestorRedistribucion implements Serializable {
         for (int i = 0; i < origenes.length; i++) {
             Estacion e = saturadas.get(i);
             int objetivo = (int) Math.round(e.getCapacidad() * OCUPACION_OBJETIVO);
-            int sobra = e.getCantidadBicicletas() - objetivo;
-            int libres = e.getBicicletasDisponibles().size() - comprometidasSalida(e);
+            int salidasPendientes = comprometidasSalida(e);
+            // Las bicicletas ya comprometidas en órdenes pendientes no se pueden ofrecer dos veces
+            int sobra = e.getCantidadBicicletas() - salidasPendientes - objetivo;
+            int libres = e.getBicicletasDisponibles().size() - salidasPendientes;
             origenes[i] = e;
             excedente[i] = Math.max(0, Math.min(sobra, libres));
         }

@@ -1,0 +1,10 @@
+Regenera docs/uml/EcoMoveUrban.asta a partir del código (requiere astah UML instalado).
+Desde la carpeta del proyecto, en Git Bash:
+
+  A="C:/Program Files/astah-UML"
+  javac -parameters -encoding UTF-8 -d /tmp/clases $(find src -name '*.java')
+  javac -cp "$A/astah-api.jar" -d /tmp/gen docs/uml/generador/UmlGenerador.java
+  "$A/jre/bin/java" -cp "/tmp/gen;$A/astah-api.jar;$A/astah-uml.jar;$A/lib/*" UmlGenerador /tmp/clases docs/uml/EcoMoveUrban.asta src
+
+Exportar imágenes:
+  "$A/jre/bin/java" -cp "$A/astah-uml.jar" com.change_vision.jude.cmdline.JudeCommandRunner -image all -resized -t png -f docs/uml/EcoMoveUrban.asta -o docs/uml/img
